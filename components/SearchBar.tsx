@@ -1,85 +1,69 @@
-'use client'
+"use client";
 
-import { useState, useRef } from 'react'
-import Link from 'next/link'
-import { Product } from '@/types'
-import { debounce } from '@/lib/utils'
-import { products as allProducts } from '@/data/products'
+import { useState, useRef } from "react";
+import Link from "next/link";
+import { Product } from "@/types";
+import { debounce } from "@/lib/utils";
+import { products as allProducts } from "@/data/products";
 
-/**
- * Simulates an async product search API call.
- * The random delay (100–700ms) makes it easy to trigger race conditions
- * by typing quickly — slower requests can resolve after faster ones.
- */
 async function fetchSearchResults(query: string): Promise<Product[]> {
-  const delay = Math.random() * 600 + 100
-  await new Promise((resolve) => setTimeout(resolve, delay))
+  const delay = Math.random() * 600 + 100;
+  await new Promise((resolve) => setTimeout(resolve, delay));
 
-  if (!query.trim()) return []
+  if (!query.trim()) return [];
 
   return allProducts.filter(
     (p) =>
       p.name.toLowerCase().includes(query.toLowerCase()) ||
-      p.description.toLowerCase().includes(query.toLowerCase())
-  )
+      p.description.toLowerCase().includes(query.toLowerCase()),
+  );
 }
 
 export default function SearchBar() {
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<Product[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [showDropdown, setShowDropdown] = useState(false)
+  const [query, setQuery] = useState("");
+  const queryIdRef = useRef(0);
+  const [results, setResults] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
 
-  /**
-   * BUG 9 (Hard): Race condition — no request cancellation.
-   *
-   * If the user types quickly (e.g., "laptop"), multiple async requests fire
-   * in parallel. Because each has a random delay, an older request for "lap"
-   * can resolve AFTER the newer request for "laptop", overwriting the correct
-   * results with stale ones.
-   *
-   * The fix: track a request ID (or use AbortController) and only call
-   * setResults if the response matches the most recent request.
-   *
-   * Note: Bug 10 in lib/utils.ts means the debounce below doesn't actually
-   * throttle calls — every keystroke fires after the delay, making this race
-   * condition much easier to trigger.
-   */
   const performSearch = async (searchQuery: string) => {
+    const queryId = queryIdRef.current += 1;
     if (!searchQuery.trim()) {
-      setResults([])
-      setShowDropdown(false)
-      setIsLoading(false)
-      return
+      setResults([]);
+      setShowDropdown(false);
+      setIsLoading(false);
+      return;
     }
 
-    setIsLoading(true)
+    setIsLoading(true);
 
-    // No cancellation — a stale response can still overwrite newer results
-    const data = await fetchSearchResults(searchQuery)
-    setResults(data)
-    setIsLoading(false)
-    setShowDropdown(true)
-  }
+    const data = await fetchSearchResults(searchQuery);
+    if (queryId === queryIdRef.current) {
+      setResults(data);
+      setIsLoading(false);
+      setShowDropdown(true);
+    }
+    return;
+  };
 
   // useRef keeps the debounced function stable across re-renders
-  const debouncedSearch = useRef(debounce(performSearch, 300)).current
+  const debouncedSearch = useRef(debounce(performSearch, 300)).current;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value
-    setQuery(value)
+    const value = e.target.value;
+    setQuery(value);
     if (!value.trim()) {
-      setShowDropdown(false)
-      setResults([])
+      setShowDropdown(false);
+      setResults([]);
     }
-    debouncedSearch(value)
-  }
+    debouncedSearch(value);
+  };
 
   const closeDropdown = () => {
-    setShowDropdown(false)
-    setQuery('')
-    setResults([])
-  }
+    setShowDropdown(false);
+    setQuery("");
+    setResults([]);
+  };
 
   return (
     <div className="relative w-full">
@@ -151,5 +135,5 @@ export default function SearchBar() {
         </div>
       )}
     </div>
-  )
+  );
 }

@@ -22,32 +22,18 @@ export default function ProductDetailPage() {
     return Math.max(0, Math.floor((product.flashSaleEndsAt - Date.now()) / 1000))
   })
 
-  /**
-   * BUG 6 (Medium): Stale closure in setInterval.
-   *
-   * `timeLeft` is captured once when the effect runs (on mount), because the
-   * dependency array is empty. Every tick calls `setTimeLeft(timeLeft - 1)`
-   * where `timeLeft` is always the INITIAL value — so the displayed time
-   * oscillates between the initial value and (initial - 1) and never counts
-   * down properly. The `if (timeLeft <= 1)` guard also never triggers.
-   *
-   * The fix: use the functional update form — `setTimeLeft((t) => t - 1)` —
-   * so the state updater always receives the current value, not a stale one.
-   * The interval can then be cleaned up with a ref or by checking `t <= 1`
-   * inside the updater.
-   */
   useEffect(() => {
     if (!product?.isFlashSale || timeLeft <= 0) return
 
     const interval = setInterval(() => {
-      setTimeLeft(timeLeft - 1) // BUG: stale closure — should be (t) => t - 1
+      setTimeLeft(timeLeft - 1)
       if (timeLeft <= 1) {
         clearInterval(interval)
       }
     }, 1000)
 
     return () => clearInterval(interval)
-  }, []) // BUG: missing timeLeft dep — but the real fix is functional update above
+  }, [timeLeft]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!product) {
     notFound()

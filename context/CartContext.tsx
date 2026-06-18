@@ -17,32 +17,12 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
 
-  /**
-   * BUG 7 (Medium): Empty dependency array causes cartTotal to be calculated
-   * only once on mount — when `items` is still an empty array. It will always
-   * return 0 regardless of what gets added to the cart.
-   *
-   * The fix: replace [] with [items] in the dependency array.
-   */
   const cartTotal = useMemo(() => {
     return items.reduce((sum, item) => sum + item.product.price * item.quantity, 0)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [items]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0)
 
-  /**
-   * BUG 4 (Medium): Off-by-one error when updating an existing cart item.
-   *
-   * When the product is already in the cart (existingIndex >= 0), we want to
-   * increment its quantity. But the map check uses `existingIndex + 1` instead
-   * of `existingIndex`, so it always updates the *next* item in the array.
-   *
-   * If the item is last in the array, no index matches and the quantity never
-   * updates — it silently fails. If there are multiple items, the *wrong* one
-   * gets its quantity changed.
-   *
-   * The fix: change `existingIndex + 1` to `existingIndex`.
-   */
   const addToCart = (product: Product, quantity: number = 1) => {
     setItems((prevItems) => {
       const existingIndex = prevItems.findIndex(
@@ -51,7 +31,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       if (existingIndex >= 0) {
         return prevItems.map((item, index) =>
-          index === existingIndex + 1 // BUG: should be existingIndex
+          index === existingIndex
             ? { ...item, quantity: item.quantity + quantity }
             : item
         )

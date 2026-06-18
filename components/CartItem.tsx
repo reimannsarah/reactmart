@@ -14,17 +14,8 @@ export default function CartItem({ item }: CartItemProps) {
   const { removeFromCart, updateQuantity } = useCart()
   const { product, quantity } = item
 
-  /**
-   * BUG 5 (Medium): Passes `product.name` to `removeFromCart` instead of `product.id`.
-   *
-   * `removeFromCart` filters the cart by `item.product.id !== productId`, so passing
-   * the product's name (a string, but not an ID) means no item ever matches — the
-   * Remove button appears to do nothing.
-   *
-   * The fix: change `product.name` to `product.id`.
-   */
   const handleRemove = () => {
-    removeFromCart(product.name) // BUG: should be product.id
+    removeFromCart(product.id)
   }
 
   const handleQuantityChange = (newQty: number) => {

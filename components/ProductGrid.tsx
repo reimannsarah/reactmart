@@ -18,30 +18,13 @@ export default function ProductGrid() {
       ? allProducts
       : allProducts.filter((p) => p.category === selectedCategory)
 
-  /**
-   * BUG 3 (Easy): Inverted stock filter.
-   *
-   * The checkbox label says "In Stock Only" — users expect to see only
-   * products that are available. But the filter condition `p.stock === 0`
-   * selects out-of-stock items instead of in-stock ones.
-   *
-   * The fix: change `p.stock === 0` to `p.stock > 0`.
-   */
   const stockFiltered = showInStockOnly
-    ? categoryFiltered.filter((p) => p.stock === 0) // BUG: should be p.stock > 0
+    ? categoryFiltered.filter((p) => p.stock !== 0)
     : categoryFiltered
 
   const filteredProducts = stockFiltered
 
-  /**
-   * BUG 2 (Easy): Math.floor instead of Math.ceil for total page count.
-   *
-   * If there are 9 products and ITEMS_PER_PAGE is 8, Math.floor(9/8) = 1,
-   * so the last page is never reachable and those products are invisible.
-   *
-   * The fix: change Math.floor to Math.ceil.
-   */
-  const totalPages = Math.floor(filteredProducts.length / ITEMS_PER_PAGE) // BUG: should be Math.ceil
+  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
 
   // Reset to page 1 whenever filters change
   const handleCategoryChange = (category: Category) => {
@@ -101,17 +84,7 @@ export default function ProductGrid() {
       {currentProducts.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {currentProducts.map((product: Product) => (
-            /**
-             * BUG 1 (Easy): Using `product.name` as the React key instead of `product.id`.
-             *
-             * React keys must be stable and unique per list. Names are not guaranteed
-             * to be unique (two products could share a name), and using a non-ID value
-             * can cause React to re-use DOM nodes incorrectly when the list is reordered
-             * or filtered, leading to visual glitches and incorrect component state.
-             *
-             * The fix: change `key={product.name}` to `key={product.id}`.
-             */
-            <ProductCard key={product.name} product={product} /> // BUG: should be product.id
+            <ProductCard key={product.id} product={product} />
           ))}
         </div>
       ) : (

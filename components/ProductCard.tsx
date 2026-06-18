@@ -49,6 +49,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             src={product.image}
             alt={product.name}
             fill
+            sizes='400 x 400'
             className="object-cover group-hover:scale-105 transition-transform duration-300"
           />
           {product.isFlashSale && (
