@@ -1,18 +1,20 @@
-'use client'
+"use client";
 
-import Link from 'next/link'
-import { useCart } from '@/context/CartContext'
-import CartItem from '@/components/CartItem'
-import { formatPrice } from '@/lib/utils'
+import Link from "next/link";
+import { useCart } from "@/context/CartContext";
+import CartItem from "@/components/CartItem";
+import { formatPrice } from "@/lib/utils";
 
 export default function CartPage() {
-  const { items, cartTotal } = useCart()
+  const { items, cartTotal, emptyCart } = useCart();
 
   if (items.length === 0) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
         <div className="text-6xl mb-4">🛒</div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Your cart is empty</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-2">
+          Your cart is empty
+        </h1>
         <p className="text-gray-500 mb-6">Add some products to get started.</p>
         <Link
           href="/"
@@ -21,13 +23,13 @@ export default function CartPage() {
           Continue Shopping
         </Link>
       </div>
-    )
+    );
   }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <h1 className="text-2xl font-bold text-gray-900 mb-8">
-        Your Cart ({items.length} {items.length === 1 ? 'item' : 'items'})
+        Your Cart ({items.length} {items.length === 1 ? "item" : "items"})
       </h1>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
@@ -38,12 +40,16 @@ export default function CartPage() {
               <CartItem key={item.product.id} item={item} />
             ))}
           </div>
-
-          <div className="mt-4">
-            <Link
-              href="/"
-              className="text-sm text-blue-600 hover:underline"
+          <div className="flex justify-end">
+            <button
+              onClick={() => emptyCart()}
+              className="text-center py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors pr-5 pl-5 mt-5"
             >
+              Empty cart
+            </button>
+          </div>
+          <div className="mt-4">
+            <Link href="/" className="text-sm text-blue-600 hover:underline">
               ← Continue Shopping
             </Link>
           </div>
@@ -52,13 +58,19 @@ export default function CartPage() {
         {/* Summary panel */}
         <div className="lg:col-span-1">
           <div className="bg-gray-50 rounded-xl p-6 border border-gray-200 sticky top-24">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">Order Summary</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">
+              Order Summary
+            </h2>
 
             <div className="space-y-2 text-sm mb-4">
               {items.map((item) => (
-                <div key={item.product.id} className="flex justify-between text-gray-600">
+                <div
+                  key={item.product.id}
+                  className="flex justify-between text-gray-600"
+                >
                   <span className="truncate mr-4">
-                    {item.product.name} <span className="text-gray-400">×{item.quantity}</span>
+                    {item.product.name}{" "}
+                    <span className="text-gray-400">×{item.quantity}</span>
                   </span>
                   <span>{formatPrice(item.product.price * item.quantity)}</span>
                 </div>
@@ -89,5 +101,5 @@ export default function CartPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

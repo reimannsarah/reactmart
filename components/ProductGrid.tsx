@@ -1,49 +1,94 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Product, Category } from '@/types'
-import { products as allProducts, CATEGORIES } from '@/data/products'
-import ProductCard from '@/components/ProductCard'
+import { useMemo, useState } from "react";
+import { Product, Category } from "@/types";
+import { products as allProducts, CATEGORIES } from "@/data/products";
+import ProductCard from "@/components/ProductCard";
 
-const ITEMS_PER_PAGE = 8
+const ITEMS_PER_PAGE = 8;
 
 export default function ProductGrid() {
-  const [selectedCategory, setSelectedCategory] = useState<Category>('all')
-  const [showInStockOnly, setShowInStockOnly] = useState(false)
-  const [currentPage, setCurrentPage] = useState(1)
+  const [selectedCategory, setSelectedCategory] = useState<Category>("all");
+  const [showInStockOnly, setShowInStockOnly] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [sortByPrice, setSortByPrice] = useState<string>("default");
+  const [filterByRating, setFilterByRating] = useState<string>("");
 
-  // Step 1: filter by category
-  const categoryFiltered =
-    selectedCategory === 'all'
-      ? allProducts
-      : allProducts.filter((p) => p.category === selectedCategory)
+  const processedProducts = useMemo(() => {
+    let result = allProducts;
 
-  const stockFiltered = showInStockOnly
-    ? categoryFiltered.filter((p) => p.stock !== 0)
-    : categoryFiltered
+    if (selectedCategory !== "all") {
+      result = result.filter((p) => p.category === selectedCategory);
+    }
+    if (showInStockOnly) {
+      result = result.filter((p) => p.stock > 0);
+    }
+    const threshold = Number(filterByRating);
+    result = result.filter((p) => p.rating >= threshold);
 
-  const filteredProducts = stockFiltered
+    if (sortByPrice === "ascending") {
+      result = [...result].sort((a, b) => a.price - b.price);
+    } else if (sortByPrice === "descending") {
+      result = [...result].sort((a, b) => b.price - a.price);
+    }
 
-  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE)
+    return result;
+  }, [selectedCategory, showInStockOnly, filterByRating, sortByPrice]);
+
+  const totalPages = Math.ceil(processedProducts.length / ITEMS_PER_PAGE);
 
   // Reset to page 1 whenever filters change
   const handleCategoryChange = (category: Category) => {
-    setSelectedCategory(category)
-    setCurrentPage(1)
-  }
+    setSelectedCategory(category);
+    setCurrentPage(1);
+  };
 
   const handleStockToggle = () => {
-    setShowInStockOnly((prev) => !prev)
-    setCurrentPage(1)
-  }
+    setShowInStockOnly((prev) => !prev);
+    setCurrentPage(1);
+  };
 
-  const currentProducts = filteredProducts.slice(
+  const currentProducts = processedProducts.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
-  )
+    currentPage * ITEMS_PER_PAGE,
+  );
 
   return (
     <div>
+      {/* Sorting */}
+      <div className="mb-6">
+        <label htmlFor="sort-by-price">Sort by price:</label>
+        <select
+          id="sort-by-price"
+          value={sortByPrice}
+          onChange={(e) => setSortByPrice(e.target.value)}
+        >
+          <option value="default">Default</option>
+          <option value="ascending">Price low to high</option>
+          <option value="descending">Price high to low</option>
+        </select>
+      </div>
+      <div className="mb-6">
+        <label htmlFor="filter-by-rating">Filter by rating:</label>
+        <select
+          id="filter-by-rating"
+          value={filterByRating}
+          onChange={(e) => {
+            setCurrentPage(1);
+            setFilterByRating(e.target.value);
+          }}
+        >
+          <option value="" disabled hidden>
+            Choose an option...
+          </option>
+          <option value="0">None</option>
+          <option value="1">1 Star</option>
+          <option value="2">2 Stars</option>
+          <option value="3">3 Stars</option>
+          <option value="4">4 Stars</option>
+          <option value="5">5 Stars</option>
+        </select>
+      </div>
       {/* Filters */}
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         {/* Category tabs */}
@@ -54,8 +99,8 @@ export default function ProductGrid() {
               onClick={() => handleCategoryChange(cat as Category)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium capitalize transition-colors ${
                 selectedCategory === cat
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  ? "bg-blue-600 text-white"
+                  : "bg-gray-100 text-gray-600 hover:bg-gray-200"
               }`}
             >
               {cat}
@@ -77,7 +122,7 @@ export default function ProductGrid() {
 
       {/* Result count */}
       <p className="text-sm text-gray-500 mb-4">
-        Showing {currentProducts.length} of {filteredProducts.length} products
+        Showing {currentProducts.length} of {processedProducts.length} products
       </p>
 
       {/* Grid */}
@@ -111,8 +156,8 @@ export default function ProductGrid() {
               onClick={() => setCurrentPage(page)}
               className={`w-9 h-9 rounded-lg text-sm font-medium transition-colors ${
                 currentPage === page
-                  ? 'bg-blue-600 text-white'
-                  : 'border border-gray-200 text-gray-600 hover:border-blue-500 hover:text-blue-600'
+                  ? "bg-blue-600 text-white"
+                  : "border border-gray-200 text-gray-600 hover:border-blue-500 hover:text-blue-600"
               }`}
             >
               {page}
@@ -129,5 +174,5 @@ export default function ProductGrid() {
         </div>
       )}
     </div>
-  )
+  );
 }

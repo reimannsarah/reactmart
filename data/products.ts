@@ -14,7 +14,7 @@ export const products: Product[] = [
     category: 'electronics',
     image: 'https://placehold.co/400x400/3b82f6/ffffff?text=Headphones',
     stock: 24,
-    rating: 4.5,
+    rating: 3.5,
     reviewCount: 312,
     isFlashSale: true,
     flashSaleEndsAt: FLASH_SALE_END,
@@ -28,7 +28,7 @@ export const products: Product[] = [
     category: 'electronics',
     image: 'https://placehold.co/400x400/3b82f6/ffffff?text=Laptop+Stand',
     stock: 58,
-    rating: 4.3,
+    rating: 2.3,
     reviewCount: 189,
   },
   {
@@ -40,7 +40,7 @@ export const products: Product[] = [
     category: 'electronics',
     image: 'https://placehold.co/400x400/3b82f6/ffffff?text=USB+Hub',
     stock: 0,
-    rating: 4.1,
+    rating: 1.1,
     reviewCount: 94,
   },
   {
@@ -64,7 +64,7 @@ export const products: Product[] = [
     category: 'electronics',
     image: 'https://placehold.co/400x400/3b82f6/ffffff?text=Speaker',
     stock: 33,
-    rating: 4.4,
+    rating: 5,
     reviewCount: 278,
   },
 
@@ -90,7 +90,7 @@ export const products: Product[] = [
     category: 'clothing',
     image: 'https://placehold.co/400x400/10b981/ffffff?text=Denim+Jacket',
     stock: 0,
-    rating: 4.6,
+    rating: 3.1,
     reviewCount: 203,
   },
   {
@@ -114,7 +114,7 @@ export const products: Product[] = [
     category: 'clothing',
     image: 'https://placehold.co/400x400/10b981/ffffff?text=Sweater',
     stock: 28,
-    rating: 4.8,
+    rating: 2.2,
     reviewCount: 156,
   },
   {
@@ -152,7 +152,7 @@ export const products: Product[] = [
     category: 'books',
     image: 'https://placehold.co/400x400/f59e0b/ffffff?text=Pragmatic+Programmer',
     stock: 53,
-    rating: 4.8,
+    rating: 5,
     reviewCount: 987,
   },
   {
@@ -188,7 +188,7 @@ export const products: Product[] = [
     category: 'books',
     image: 'https://placehold.co/400x400/f59e0b/ffffff?text=YDKJS',
     stock: 22,
-    rating: 4.9,
+    rating: 1.5,
     reviewCount: 329,
   },
 
@@ -214,7 +214,7 @@ export const products: Product[] = [
     category: 'home',
     image: 'https://placehold.co/400x400/8b5cf6/ffffff?text=Mug+Set',
     stock: 84,
-    rating: 4.6,
+    rating: 2.4,
     reviewCount: 441,
   },
   {
@@ -226,7 +226,7 @@ export const products: Product[] = [
     category: 'home',
     image: 'https://placehold.co/400x400/8b5cf6/ffffff?text=Throw+Pillow',
     stock: 0,
-    rating: 4.1,
+    rating: 1,
     reviewCount: 88,
   },
   {
