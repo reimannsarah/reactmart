@@ -12,16 +12,22 @@ import { CartItem, Product } from "@/types";
 interface CartContextType {
   items: CartItem[];
   cartTotal: number;
+  rawCartTotal: number
   cartCount: number;
   addToCart: (product: Product, quantity?: number) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   emptyCart: () => void;
+  couponCode: string | null;
+  setCouponCode: React.Dispatch<React.SetStateAction<string | null>>;
+  freeShipping: boolean;
+  discount: number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [couponCode, setCouponCode] = useState<string | null>(null);
   const [items, setItems] = useState<CartItem[]>(() => {
     if (typeof window === "undefined") return [];
     try {
@@ -45,12 +51,29 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items]);
 
-  const cartTotal = useMemo(() => {
+  const rawCartTotal = useMemo(() => {
     return items.reduce(
       (sum, item) => sum + item.product.price * item.quantity,
       0,
     );
   }, [items]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const { cartTotal, discount, freeShipping } = useMemo(() => {
+    let discount = 0;
+    let freeShipping = false;
+
+    if (couponCode === "SAVE10") {
+      discount = Math.floor(rawCartTotal * 0.1 * 100) / 100;
+    } else if (couponCode === "SAVE20") {
+      discount = Math.floor(rawCartTotal * 0.2 * 100) / 100;
+    } else if (couponCode === "FREESHIP") {
+      freeShipping = true;
+      discount = 0;
+    } else if (couponCode === "WELCOME" && rawCartTotal >= 50) {
+      discount = 15;
+    }
+    return { cartTotal: rawCartTotal - discount, discount, freeShipping };
+  }, [couponCode, rawCartTotal]);
 
   const cartCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -99,11 +122,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       value={{
         items,
         cartTotal,
+        rawCartTotal,
         cartCount,
         addToCart,
         removeFromCart,
         updateQuantity,
         emptyCart,
+        couponCode,
+        setCouponCode,
+        freeShipping,
+        discount,
       }}
     >
       {children}
